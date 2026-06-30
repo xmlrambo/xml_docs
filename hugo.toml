@@ -1,0 +1,43 @@
+# ========== 站点基础配置（顶级，不受params块影响） ==========
+baseURL = "/"
+relativeURLs = true
+languageCode = "zh-CN"
+title = "XML 技术文档库"
+theme = "hugo-theme-relearn"
+enableRobotsTXT = true
+
+# ========== 主题必需输出格式 ==========
+[outputs]
+  home = ["HTML", "RSS", "SEARCH"]
+  section = ["HTML", "RSS"]
+  page = ["HTML"]
+
+# ========== 主题功能参数 ==========
+[params]
+  author.name = "你的名字"
+  urlExternalCheck = true
+  include.errorlevel = "warning"
+  image.errorlevel = "warning"
+  link.errorlevel = "warning"
+  openapi.errorlevel = "warning"
+  imageEffects.purple = false
+
+  # 侧边栏配置
+  collapsibleMenu = true
+  showVisitedLinks = true
+  alwaysopen = false
+
+  # 页面大纲全局开启
+  toc = true
+
+# ========== 主题配色（表数组必须顶级写法，不能缩进在params块内） ==========
+[[params.themeVariant]]
+  identifier = "auto"
+  name = "Auto"
+  auto = [ "relearn-light", "relearn-dark" ]
+[[params.themeVariant]]
+  identifier = "relearn-light"
+  name = "Light"
+[[params.themeVariant]]
+  identifier = "relearn-dark"
+  name = "Dark"
