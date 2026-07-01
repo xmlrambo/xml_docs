@@ -1,69 +1,31 @@
 version: 1.0
-name: hugo-dual-deploy
-displayName: Hugo自动构建双站部署
+name: sync-source-to-github
+displayName: 同步源码到GitHub
 
-# 触发规则：master 分支推送自动执行
 trigger:
   push:
     branches:
       - master
 
-# 构建阶段
 stages:
-  - name: build-deploy
-    displayName: 构建部署
+  - name: sync-source
+    displayName: 同步源码
     jobs:
-      - name: build_and_deploy
-        displayName: 构建并双站部署
+      - name: sync_to_github
+        displayName: 同步到GitHub master
         runsOn: public-linux-amd64
         steps:
-          # 步骤1：安装 Hugo 并构建静态文件（国内镜像源，避免下载超时）
           - step: build@general
-            name: hugo-build
-            displayName: 安装Hugo并构建静态页面
+            name: push-source
+            displayName: 推送源码到GitHub
             commands:
-              - wget -q https://npmmirror.com/mirrors/hugo/v0.143.0/hugo_extended_0.143.0_linux-amd64.tar.gz
-              - tar -xzf hugo_extended_0.143.0_linux-amd64.tar.gz
-              - chmod +x hugo
-              - ./hugo version
-              - ./hugo --minify --gc
-
-          # 步骤2：部署到 Gitee Pages（推送到当前仓库 gh-pages 分支）
-          - step: build@general
-            name: deploy-gitee
-            displayName: 部署到Gitee Pages
-            commands:
-              - cd public
-              - git init
-              - git config user.name "Gitee CI Bot"
-              - git config user.email "ci@gitee.com"
-              - git remote add origin https://gitee.com/xmlrambo/xml_docs.git
-              - git checkout -B gh-pages
-              - git add -A
-              - git commit --allow-empty -m "自动部署: ${GITEE_COMMIT_SHA}"
-              - git push --force origin gh-pages:gh-pages
-
-          # 步骤3：同步静态文件到 GitHub Pages
-          - step: build@general
-            name: deploy-github
-            displayName: 同步到GitHub Pages
-            commands:
-              - cd public
-              - git init
-              - git config user.name "Gitee CI Bot"
-              - git config user.email "ci@gitee.com"
-              - git remote add origin "https://${GITHUB_USERNAME}:${GITHUB_TOKEN}@github.com/${GITHUB_USERNAME}/${GITHUB_REPO}.git"
-              - git checkout -B gh-pages
-              - git add -A
-              - git commit --allow-empty -m "自动部署: ${GITEE_COMMIT_SHA}"
-              - |
-                for i in 1 2 3; do
-                  echo "第 $i 次推送到 GitHub..."
-                  git push --force origin gh-pages:gh-pages && break
-                  if [ $i -eq 3 ]; then
-                    echo "推送失败，已重试3次"
-                    exit 1
-                  fi
-                  echo "推送失败，5秒后重试..."
-                  sleep 5
-                done
+              - git config --global user.name "Gitee CI Bot"
+              - git config --global user.email "ci@gitee.com"
+              - rm -rf /tmp/xml_docs_github
+              - git clone "https://${GITHUB_USERNAME}:${GITHUB_TOKEN}@github.com/${GITHUB_USERNAME}/${GITHUB_REPO}.git" /tmp/xml_docs_github
+              - cd /tmp/xml_docs_github
+              - git checkout -B master
+              - git remote add gitee "https://gitee.com/xmlrambo/xml_docs.git"
+              - git fetch gitee master
+              - git reset --hard gitee/master
+              - git push --force origin master
